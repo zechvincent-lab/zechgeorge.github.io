@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anomaly Detection in a Ship's Engine | Zech George</title>
+  <meta name="description" content="Comparing three anomaly detection methods on ship engine sensor data to find which one an engineer should rely on, and what their disagreement revealed.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <nav class="top-nav">
+    <a href="index.html" class="nav-logo">zg<span>.data</span></a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="projects.html">Projects</a>
+      <div class="nav-divider"></div>
+      <a href="Zech_George_CV.pdf" download class="nav-cta">CV &darr;</a>
+      <a href="https://github.com/zechvincent-lab/Projects" target="_blank">GitHub</a>
+      <a href="https://www.linkedin.com/in/zech-george/" target="_blank">LinkedIn</a>
+      <a href="mailto:zech.vincent@gmail.com">Email</a>
+    </div>
+  </nav>
+
+  <div class="page-wrap" style="position:relative;z-index:1;">
+
+    <header class="detail-header">
+      <div class="section-label">Predictive Maintenance &middot; University of Cambridge</div>
+      <h1>Anomaly Detection in a Ship's Engine</h1>
+      <p class="detail-sub">
+        Engine failure at sea means delayed cargo, lost revenue and risk to the crew. The engine records every
+        reading it takes, so the question is whether the warning signs are already sitting in that data.
+      </p>
+
+      <div class="detail-chips">
+        <span class="chip">Anomaly Detection</span>
+        <span class="chip">Isolation Forest</span>
+        <span class="chip">One-Class SVM</span>
+        <span class="chip">IQR</span>
+        <span class="chip">PCA</span>
+      </div>
+    </header>
+
+    <section>
+      <div class="detail-stat-row">
+        <div class="detail-stat">
+          <span class="stat-val">19,535</span>
+          <span class="stat-label">Engine readings</span>
+        </div>
+        <div class="detail-stat">
+          <span class="stat-val">6</span>
+          <span class="stat-label">Sensor features</span>
+        </div>
+        <div class="detail-stat">
+          <span class="stat-val">3</span>
+          <span class="stat-label">Methods compared</span>
+        </div>
+        <div class="detail-stat">
+          <span class="stat-val">1&ndash;5%</span>
+          <span class="stat-label">Target anomaly rate</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section>
+      <div class="section-label">The Problem</div>
+      <h2 class="section-title">What we were trying to do, and why</h2>
+      <p class="section-desc">
+        Engine problems cause long delays, lost revenue and potential harm to the crew. Most of them do not
+        happen without warning: something in the readings shifts before anything breaks. If those shifts can be
+        picked out of the activity logs, maintenance can be planned in advance rather than forced by a breakdown.
+      </p>
+      <p class="section-desc">
+        The aim was not to build one model. It was to find out which approach an engineer should actually rely
+        on. So I ran three different methods across the same six sensor features and compared what each of them
+        flagged.
+      </p>
+      <p class="callout"><strong>The one constraint came from the expert, not the data.</strong> Anomalies had to
+        land between <strong>1% and 5%</strong> of readings. Below that, real problems slip through. Above it,
+        nobody has time to review the alerts. Every method had to work inside that window to be worth
+        considering.</p>
+    </section>
+
+    <div class="divider"></div>
+
+    <section>
+      <div class="section-label">Method</div>
+      <h2 class="section-title">Three ways of deciding what counts as unusual</h2>
+      <p class="section-desc">
+        The three methods define "unusual" in genuinely different ways. One reads each measurement on its own;
+        the other two look at the shape of the data as a whole.
+      </p>
+
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="card-meta">How each method works</div>
+            <h2>What each one treats as unusual</h2>
+          </div>
+          <span class="chart-badge">Simple to advanced</span>
+        </div>
+        <svg viewBox="0 0 760 230" role="img" aria-label="Three diagrams. IQR flags points beyond the whiskers of a single measurement. One-class SVM draws a boundary around normal behaviour and flags what falls outside. Isolation forest splits the data repeatedly and flags points that separate after only a few cuts.">
+          <!-- panel 1: IQR -->
+          <text x="118" y="24" fill="#00d4ff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, monospace">IQR</text>
+          <line x1="20" y1="110" x2="216" y2="110" stroke="#253345" stroke-width="1"/>
+          <line x1="62" y1="94" x2="62" y2="126" stroke="#7a8fa6" stroke-width="1.5"/>
+          <line x1="174" y1="94" x2="174" y2="126" stroke="#7a8fa6" stroke-width="1.5"/>
+          <line x1="62" y1="110" x2="88" y2="110" stroke="#7a8fa6" stroke-width="1.5"/>
+          <line x1="148" y1="110" x2="174" y2="110" stroke="#7a8fa6" stroke-width="1.5"/>
+          <rect x="88" y="90" width="60" height="40" rx="3" fill="#1e4d5c" stroke="#7a8fa6" stroke-width="1.5"/>
+          <line x1="118" y1="90" x2="118" y2="130" stroke="#e8edf5" stroke-width="1.5"/>
+          <circle cx="30" cy="110" r="4.5" fill="#f0a500"/>
+          <circle cx="42" cy="110" r="4.5" fill="#f0a500"/>
+          <circle cx="198" cy="110" r="4.5" fill="#f0a500"/>
+          <text x="118" y="168" fill="#7a8fa6" font-size="10.5" text-anchor="middle" font-family="JetBrains Mono, monospace">One feature at a time.</text>
+          <text x="118" y="184" fill="#7a8fa6" font-size="10.5" text-anchor="middle" font-family="JetBrains Mono, monospace">Anything far outside the</text>
+          <text x="118" y="200" fill="#7a8fa6" font-size="10.5" text-anchor="middle" font-family="JetBrains Mono, monospace">middle range is flagged.</text>
+
+          <line x1="256" y1="30" x2="256" y2="200" stroke="#1e2a38" stroke-width="1"/>
+
+          <!-- panel 2: One-class SVM -->
+          <text x="380" y="24" fill="#00d4ff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, monospace">ONE-CLASS SVM</text>
+          <ellipse cx="380" cy="110" rx="62" ry="46" fill="none" stroke="#00d4ff" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <g fill="#7a8fa6">
+            <circle cx="360" cy="96" r="3.5"/><circle cx="392" cy="102" r="3.5"/><circle cx="374" cy="120" r="3.5"/>
+            <circle cx="404" cy="122" r="3.5"/><circle cx="350" cy="118" r="3.5"/><circle cx="386" cy="86" r="3.5"/>
+            <circle cx="412" cy="106" r="3.5"/><circle cx="358" cy="134" r="3.5"/><circle cx="396" cy="136" r="3.5"/>
+          </g>
+          <circle cx="306" cy="66" r="4.5" fill="#f0a500"/>
+          <circle cx="452" cy="152" r="4.5" fill="#f0a500"/>
+          <circle cx="300" cy="146" r="4.5" fill="#f0a500"/>
+          <text x="380" y="168" fill="#7a8fa6" font-size="10.5" text-anchor="middle" font-family="JetBrains Mono, monospace">Learns a boundary around</text>
+          <text x="380" y="184" fill="#7a8fa6" font-size="10.5" text-anchor="middle" font-family="JetBrains Mono, monospace">normal behaviour. Anything</text>
+          <text x="380" y="200" fill="#7a8fa6" font-size="10.5" text-anchor="middle" font-family="JetBrains Mono, monospace">outside it is flagged.</text>
+
+          <line x1="504" y1="30" x2="504" y2="200" stroke="#1e2a38" stroke-width="1"/>
+
+          <!-- panel 3: Isolation forest -->
+          <text x="632" y="24" fill="#00d4ff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, monospace">ISOLATION FOREST</text>
+          <rect x="546" y="62" width="172" height="96" rx="3" fill="none" stroke="#253345" stroke-width="1"/>
+          <line x1="632" y1="62" x2="632" y2="158" stroke="#3d5068" stroke-width="1"/>
+          <line x1="632" y1="104" x2="718" y2="104" stroke="#3d5068" stroke-width="1"/>
+          <line x1="676" y1="62" x2="676" y2="104" stroke="#3d5068" stroke-width="1"/>
+          <g fill="#7a8fa6">
+            <circle cx="570" cy="86" r="3.5"/><circle cx="592" cy="120" r="3.5"/><circle cx="562" cy="132" r="3.5"/>
+            <circle cx="606" cy="94" r="3.5"/><circle cx="584" cy="142" r="3.5"/><circle cx="612" cy="134" r="3.5"/>
+            <circle cx="654" cy="128" r="3.5"/><circle cx="694" cy="130" r="3.5"/><circle cx="668" cy="146" r="3.5"/>
+          </g>
+          <circle cx="700" cy="82" r="5" fill="#f0a500"/>
+          <text x="632" y="168" fill="#7a8fa6" font-size="10.5" text-anchor="middle" font-family="JetBrains Mono, monospace">Splits the data at random.</text>
+          <text x="632" y="184" fill="#7a8fa6" font-size="10.5" text-anchor="middle" font-family="JetBrains Mono, monospace">Points that end up alone after</text>
+          <text x="632" y="200" fill="#7a8fa6" font-size="10.5" text-anchor="middle" font-family="JetBrains Mono, monospace">a few cuts are flagged.</text>
+        </svg>
+      </div>
+
+      <div class="pipeline-steps" style="margin-top:2rem;">
+        <div class="pipeline-step">
+          <div class="step-num">01</div>
+          <div class="step-body">
+            <div class="step-title">Interquartile range, as a first look</div>
+            <div class="step-desc">The simplest of the three, and the quickest way to get a feel for the data. It treats each of the six features separately and flags values sitting far outside the middle of the range. Counting readings that breached on two or more features gave 411 anomalies, or 2.10% of the data, comfortably inside the expert's window.</div>
+          </div>
+        </div>
+        <div class="pipeline-step">
+          <div class="step-num">02</div>
+          <div class="step-body">
+            <div class="step-title">One-class support vector machine</div>
+            <div class="step-desc">A more advanced approach that looks at all six features together and learns a boundary around normal behaviour, which lets it catch combinations of readings that look unremarkable one at a time. The first attempt flagged 3.13%, inside the expert's window but well above IQR, so I swept gamma and nu across nine settings. The rate moved from 1.0% to 6.1%, which is a reminder that on this method the parameters decide the answer.</div>
+          </div>
+        </div>
+        <div class="pipeline-step">
+          <div class="step-num">03</div>
+          <div class="step-body">
+            <div class="step-title">Isolation forest</div>
+            <div class="step-desc">The other advanced method, and the one built for scale. It repeatedly splits the data at random, on the logic that genuinely odd points get separated from everything else after only a few cuts. It also lets you set the anomaly rate directly, which made it easy to line up with the other two.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section>
+      <div class="section-label">A Useful Coincidence</div>
+      <h2 class="section-title">How the comparison became a fair one</h2>
+      <p class="section-desc">
+        Comparing detection methods is awkward, because a method that flags more readings will look different
+        from one that flags fewer even when they are behaving identically. Any difference between them could just
+        be a difference in how much they flag.
+      </p>
+      <p class="section-desc">
+        That problem solved itself. The IQR approach had landed on 2.10%. While sweeping the support vector
+        machine's parameters, one setting came back at 2.12%, near enough the same. Since the isolation forest
+        lets the rate be set directly, I matched it to 2.10% as well.
+      </p>
+      <p class="callout">With all three flagging the same <strong>amount</strong>, any difference left over had to
+        be a real disagreement about <strong>which</strong> readings were unusual. That turned a rough comparison
+        into a like-for-like one, and it is where the useful finding came from.</p>
+    </section>
+
+    <div class="divider"></div>
+
+    <section>
+      <div class="section-label">The Result</div>
+      <h2 class="section-title">They agreed on the number, not on the readings</h2>
+      <p class="section-desc">
+        All three flagged roughly 411 readings. Only 100 of those readings were the same in all three.
+      </p>
+
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="card-meta">Overlap between methods</div>
+            <h2>Which readings each method flagged</h2>
+          </div>
+          <span class="chart-badge">827 flagged in total</span>
+        </div>
+        <img src="images/anomaly-venn.png" alt="Venn diagram of anomalies flagged by IQR, isolation forest and one-class support vector machine. 230 by IQR alone, 122 by isolation forest alone, 166 by the SVM alone, 61 shared by IQR and isolation forest, 20 by IQR and the SVM, 128 by isolation forest and the SVM, and 100 by all three.">
+      </div>
+      <p class="fig-note">Region counts taken from the set intersections in the notebook. 827 distinct readings
+        were flagged by at least one method, from 19,535 in total.</p>
+
+      <div class="chart-card" style="margin-top:1.5rem;">
+        <div class="chart-card-header">
+          <div>
+            <div class="card-meta">One-class SVM</div>
+            <h2>What the support vector machine picked out</h2>
+          </div>
+          <span class="chart-badge">2.12%</span>
+        </div>
+        <img src="images/anomaly-pca-svm.png" alt="Six sensor features reduced to two dimensions using PCA. Normal readings in blue, anomalies flagged by the one-class support vector machine in red, scattered around the edge of the cloud.">
+      </div>
+
+      <div class="chart-card" style="margin-top:1.5rem;">
+        <div class="chart-card-header">
+          <div>
+            <div class="card-meta">Isolation forest</div>
+            <h2>What the isolation forest picked out</h2>
+          </div>
+          <span class="chart-badge">2.10%</span>
+        </div>
+        <img src="images/anomaly-pca-iforest.png" alt="The same PCA projection with anomalies flagged by the isolation forest in red, sitting in visibly different places from the support vector machine's.">
+      </div>
+      <p class="fig-note">The same six features reduced to two dimensions so the results can be seen. Both plots
+        show a similar number of red points, in noticeably different places.</p>
+
+      <p class="section-desc">
+        Reducing six features to two is what made the disagreement obvious. In a table, three methods reporting
+        411, 414 and 411 anomalies look like three ways of doing the same thing. Plotted, it is immediately clear
+        that they are picking out different readings, and that is not a conclusion the numbers on their own would
+        have led me to.
+      </p>
+
+      <p class="section-desc">
+        The two advanced methods have most in common. The isolation forest and the support vector machine agree
+        on <strong>228</strong> readings between them, the 128 they share plus the 100 all three found. IQR
+        overlaps far less with either: 61 readings with the isolation forest and just 20 with the support vector
+        machine. That fits what they are doing. Both advanced methods judge a reading against the shape of the
+        data as a whole, while IQR takes each measurement on its own, and it finds different things as a
+        result.
+      </p>
+      <p class="callout">Three methods flagging the same <strong>number</strong> of readings turned out to be
+        flagging largely <strong>different</strong> readings. Comparing only the headline rates would have made
+        all three look interchangeable, and the choice between them would have come down to preference rather
+        than evidence.</p>
+    </section>
+
+    <div class="divider"></div>
+
+    <section>
+      <div class="section-label">Recommendation</div>
+      <h2 class="section-title">Turning the disagreement into a work queue</h2>
+      <p class="section-desc">
+        There are no labelled engine failures in this data, so there is no way to score which method was right.
+        That means the honest output is not a chosen model. It is an ordered list for the engineer who can tell
+        the difference.
+      </p>
+
+      <div class="insight-grid">
+        <div class="insight-card">
+          <span class="insight-number">01</span>
+          <h3>Start with the 100</h3>
+          <p>The readings all three methods agree on are the strongest candidates, and reviewing them is the quickest way to find out whether the approach works at all.</p>
+        </div>
+        <div class="insight-card">
+          <span class="insight-number">02</span>
+          <h3>Let the review choose</h3>
+          <p>Once an engineer has judged a batch, the method whose flags matched their verdicts most closely is the one to keep. Chosen on evidence rather than on preference.</p>
+        </div>
+        <div class="insight-card">
+          <span class="insight-number">03</span>
+          <h3>Then set the rate</h3>
+          <p>If most flags turn out to be normal, lower it. If real problems are being missed, raise it. The 1 to 5% window is where to start, not where to finish.</p>
+        </div>
+      </div>
+
+      <p class="section-desc" style="margin-top:1.5rem;">
+        There is a further distinction the review will settle that the model cannot. A flagged reading might be a
+        genuine fault, or something unusual but harmless, or simply a recording error. Only somebody who knows
+        the engine can tell those apart, and until they have, no rate is the right rate.
+      </p>
+      <p class="section-desc">
+        Once it does settle, the same scoring can run continuously as an alert rather than as a report, catching
+        problems as they emerge, and maintenance can be planned around what it finds. The measure of success is
+        fewer unplanned failures, less downtime and a safer crew, not a better anomaly score.
+      </p>
+    </section>
+
+    <div class="divider"></div>
+
+    <section>
+      <div class="section-label">Tools</div>
+      <h2 class="section-title">Built with</h2>
+      <div class="tools-grid">
+        <div class="tool-item"><span class="tool-icon">py</span> Python</div>
+        <div class="tool-item"><span class="tool-icon">pd</span> pandas</div>
+        <div class="tool-item"><span class="tool-icon">sk</span> scikit-learn</div>
+        <div class="tool-item"><span class="tool-icon">pc</span> PCA</div>
+        <div class="tool-item"><span class="tool-icon">mp</span> Matplotlib</div>
+        <div class="tool-item"><span class="tool-icon">nb</span> Google Colab</div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section style="padding-bottom:5rem;">
+      <div class="hero-actions">
+        <a href="projects.html" class="btn-primary">Back to projects &rarr;</a>
+        <a href="index.html" class="btn-ghost">Back to homepage</a>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>
+    <p>&copy; 2026 <a href="index.html">Zech George</a> &middot; zechgeorge.com</p>
+  </footer>
+
+</body>
+</html>

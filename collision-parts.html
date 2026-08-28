@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Collision Parts Demand Forecasting | Zech George</title>
+  <meta name="description" content="An employer project forecasting demand for slow-moving collision parts, then generalised and tested on two public datasets.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <nav class="top-nav">
+    <a href="index.html" class="nav-logo">zg<span>.data</span></a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="projects.html">Projects</a>
+      <div class="nav-divider"></div>
+      <a href="Zech_George_CV.pdf" download class="nav-cta">CV &darr;</a>
+      <a href="https://github.com/zechvincent-lab/Projects" target="_blank">GitHub</a>
+      <a href="https://www.linkedin.com/in/zech-george/" target="_blank">LinkedIn</a>
+      <a href="mailto:zech.vincent@gmail.com">Email</a>
+    </div>
+  </nav>
+
+  <div class="page-wrap" style="position:relative;z-index:1;">
+
+    <header class="detail-header">
+      <div class="section-label">Employer Project &middot; University of Cambridge</div>
+      <h1>Collision Parts Demand Forecasting</h1>
+      <p class="detail-sub">
+        Collision parts are replaced after an accident, so they sell rarely and without much of a pattern. That
+        makes them the hardest thing in a spare-parts catalogue to forecast, and the easiest to get wrong.
+      </p>
+
+      <div class="detail-chips">
+        <span class="chip">Intermittent Demand</span>
+        <span class="chip">Croston / SBA / TSB</span>
+        <span class="chip">Per-SKU Model Selection</span>
+        <span class="chip">Demand Segmentation</span>
+        <span class="chip">Python</span>
+      </div>
+    </header>
+
+    <section>
+      <div class="detail-stat-row">
+        <div class="detail-stat">
+          <span class="stat-val">4</span>
+          <span class="stat-label">Demand classes</span>
+        </div>
+        <div class="detail-stat">
+          <span class="stat-val">28,890</span>
+          <span class="stat-label">M5 products tested</span>
+        </div>
+        <div class="detail-stat">
+          <span class="stat-val">1,776</span>
+          <span class="stat-label">Car parts tested</span>
+        </div>
+        <div class="detail-stat">
+          <span class="stat-val">2</span>
+          <span class="stat-label">Public datasets tested</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section>
+      <div class="section-label">Background</div>
+      <h2 class="section-title">Where it started</h2>
+      <p class="section-desc">
+        For the final assignment of the Career Accelerator at the University of Cambridge we were given an
+        employer project. The client, a global automotive distributor, tasked us with improving how they forecast
+        demand for collision parts: the body and exterior components replaced after an accident, which by their
+        nature sell rarely and unpredictably.
+      </p>
+      <p class="section-desc">
+        Working as part of a five person team, we went about tackling the problem. I owned two workstreams, the
+        external data and the lumpy demand. The engagement is under a non-disclosure agreement, so what follows
+        is the method, not the client's results. Every figure on this page comes from public datasets.
+      </p>
+    </section>
+
+    <div class="divider"></div>
+
+    <section>
+      <div class="section-label">Method</div>
+      <h2 class="section-title">Three decisions that shaped the approach</h2>
+
+      <div class="pipeline-steps">
+        <div class="pipeline-step">
+          <div class="step-num">01</div>
+          <div class="step-body">
+            <div class="step-title">Publish the external data once, then test whether it helps</div>
+            <div class="step-desc">Built the pipeline that collected, cleaned and published exogenous variables in a documented format the team could join straight onto their models, so everyone worked from one agreed version. Then ran the same models with the panel and without it, because adding external data tends to be treated as self-evidently good rather than tested.</div>
+          </div>
+        </div>
+        <div class="pipeline-step">
+          <div class="step-num">02</div>
+          <div class="step-body">
+            <div class="step-title">Split further than the demand class</div>
+            <div class="step-desc">Sorting parts into four classes still leaves too much going on inside each one. I sub-segmented by where a part sits in its lifecycle, new, established or dormant, and by how often it sells, which separates a part that genuinely moves slowly from one that is simply new to the catalogue or on its way out.</div>
+          </div>
+        </div>
+        <div class="pipeline-step">
+          <div class="step-num">03</div>
+          <div class="step-body">
+            <div class="step-title">Let each part pick its own model</div>
+            <div class="step-desc">Every part is scored against a field of candidates and assigned whichever one fits its own history, and can move to a different one as that history changes. The field covers Croston, SBA and TSB, seasonal naive and moving averages, gradient-boosted and tree-based models, and a two-stage hurdle model for demand that is mostly zeros.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section>
+      <div class="section-label">The Data Pipeline</div>
+      <h2 class="section-title">External data, published once</h2>
+      <p class="section-desc">
+        The team needed external variables in a state they could actually model with, and needed to agree on one
+        version of them. The dashed step is the one I would argue for hardest.
+      </p>
+
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="card-meta">External data workstream</div>
+            <h2>Collect, publish, then test</h2>
+          </div>
+          <span class="chart-badge">Owned end to end</span>
+        </div>
+<svg viewBox="0 0 760 170" role="img"
+           aria-label="Flow diagram: external sources feed collection, cleaning and validation, into one published documented panel, which the team joins onto their models. A branch below tests the same models with the panel and without it.">
+        <defs>
+          <marker id="ar" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+            <path d="M0,0 L7,3.5 L0,7 z" fill="#3d5068"/>
+          </marker>
+        </defs>
+
+        <rect x="1" y="30" width="130" height="44" rx="6" fill="#0f141c" stroke="#1e2a38"/>
+        <text x="66" y="49" fill="#7a8fa6" font-size="11" text-anchor="middle" font-family="JetBrains Mono, monospace">External</text>
+        <text x="66" y="63" fill="#7a8fa6" font-size="11" text-anchor="middle" font-family="JetBrains Mono, monospace">sources</text>
+
+        <line x1="138" y1="52" x2="175" y2="52" stroke="#3d5068" stroke-width="1.5" marker-end="url(#ar)"/>
+
+        <rect x="182" y="30" width="150" height="44" rx="6" fill="#0f141c" stroke="#1e2a38"/>
+        <text x="257" y="49" fill="#7a8fa6" font-size="11" text-anchor="middle" font-family="JetBrains Mono, monospace">Collect, clean,</text>
+        <text x="257" y="63" fill="#7a8fa6" font-size="11" text-anchor="middle" font-family="JetBrains Mono, monospace">validate</text>
+
+        <line x1="339" y1="52" x2="376" y2="52" stroke="#3d5068" stroke-width="1.5" marker-end="url(#ar)"/>
+
+        <rect x="383" y="26" width="163" height="52" rx="6" fill="#131920" stroke="#00d4ff"/>
+        <text x="464" y="47" fill="#00d4ff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, monospace">One published</text>
+        <text x="464" y="62" fill="#00d4ff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, monospace">panel, documented</text>
+
+        <line x1="553" y1="52" x2="590" y2="52" stroke="#3d5068" stroke-width="1.5" marker-end="url(#ar)"/>
+
+        <rect x="597" y="30" width="162" height="44" rx="6" fill="#0f141c" stroke="#1e2a38"/>
+        <text x="678" y="49" fill="#7a8fa6" font-size="11" text-anchor="middle" font-family="JetBrains Mono, monospace">The team joins it</text>
+        <text x="678" y="63" fill="#7a8fa6" font-size="11" text-anchor="middle" font-family="JetBrains Mono, monospace">onto their models</text>
+
+        <path d="M464,78 L464,114" stroke="#3d5068" stroke-width="1.5" fill="none" marker-end="url(#ar)"/>
+        <rect x="330" y="120" width="268" height="42" rx="6" fill="#0f141c" stroke="#1e2a38" stroke-dasharray="3 3"/>
+        <text x="464" y="137" fill="#7a8fa6" font-size="11" text-anchor="middle" font-family="JetBrains Mono, monospace">Then test it: the same models,</text>
+        <text x="464" y="152" fill="#7a8fa6" font-size="11" text-anchor="middle" font-family="JetBrains Mono, monospace">with the panel and without it</text>
+      </svg>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section>
+      <div class="section-label">Segmentation</div>
+      <h2 class="section-title">Four kinds of demand</h2>
+      <p class="section-desc">
+        The split rests on two questions: how often does a part sell, and how steady is the quantity when it
+        does. That gives four classes, and they do not respond to the same treatment.
+      </p>
+
+      <div class="demand-strip cols2">
+
+      <div class="demand-row">
+        <span class="demand-label">Smooth<b>29% zero months</b></span>
+        <div class="demand-bars" aria-hidden="true"><i style="height:33%"></i><i style="height:50%"></i><i style="height:33%"></i><i style="height:33%"></i><i style="height:33%"></i><i style="height:17%"></i><i style="height:17%"></i><i class="z"></i><i style="height:17%"></i><i style="height:33%"></i><i style="height:33%"></i><i class="z"></i><i style="height:67%"></i><i class="z"></i><i style="height:17%"></i><i class="z"></i><i class="z"></i><i style="height:17%"></i><i style="height:17%"></i><i style="height:50%"></i><i style="height:17%"></i><i class="z"></i><i class="z"></i><i class="z"></i><i style="height:17%"></i><i style="height:50%"></i><i style="height:67%"></i><i class="z"></i><i style="height:17%"></i><i style="height:17%"></i><i class="z"></i><i class="z"></i><i style="height:17%"></i><i class="z"></i><i class="z"></i><i class="z"></i></div>
+      </div>
+      <div class="demand-row">
+        <span class="demand-label">Erratic<b>27% zero months</b></span>
+        <div class="demand-bars" aria-hidden="true"><i style="height:50%"></i><i style="height:33%"></i><i style="height:17%"></i><i style="height:50%"></i><i class="z"></i><i style="height:17%"></i><i style="height:17%"></i><i style="height:17%"></i><i class="z"></i><i style="height:33%"></i><i style="height:17%"></i><i style="height:33%"></i><i class="z"></i><i style="height:17%"></i><i class="z"></i><i style="height:67%"></i><i style="height:33%"></i><i style="height:83%"></i><i style="height:100%"></i><i style="height:17%"></i><i style="height:17%"></i><i class="z"></i><i style="height:17%"></i><i style="height:17%"></i><i class="z"></i><i style="height:50%"></i><i style="height:33%"></i><i style="height:17%"></i><i class="z"></i><i style="height:17%"></i><i style="height:17%"></i><i class="z"></i><i class="z"></i><i class="z"></i><i style="height:17%"></i><i class="z"></i></div>
+      </div>
+      <div class="demand-row">
+        <span class="demand-label">Lumpy<b>67% zero months</b></span>
+        <div class="demand-bars" aria-hidden="true"><i class="z"></i><i class="z"></i><i class="z"></i><i style="height:17%"></i><i class="z"></i><i style="height:33%"></i><i class="z"></i><i class="z"></i><i style="height:17%"></i><i style="height:17%"></i><i style="height:17%"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i style="height:17%"></i><i style="height:17%"></i><i style="height:67%"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i style="height:67%"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i style="height:100%"></i><i style="height:33%"></i><i class="z"></i><i class="z"></i><i class="z"></i></div>
+      </div>
+      <div class="demand-row">
+        <span class="demand-label">Intermittent<b>82% zero months</b></span>
+        <div class="demand-bars" aria-hidden="true"><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i style="height:17%"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i style="height:17%"></i><i class="z"></i><i class="z"></i><i class="z"></i><i style="height:50%"></i><i class="z"></i><i style="height:17%"></i><i class="z"></i><i class="z"></i><i style="height:17%"></i><i class="z"></i><i class="z"></i><i style="height:17%"></i><i class="z"></i><i class="z"></i><i style="height:83%"></i><i class="z"></i><i class="z"></i><i style="height:33%"></i><i style="height:33%"></i><i class="z"></i></div>
+      </div>      </div>
+      <p class="fig-note">Real demand, not illustrations: three years of monthly sales for one representative part
+        in each class, from the open car-parts dataset, on a common vertical scale. Lumpy and intermittent both
+        sell rarely; the difference is that lumpy jumps around in size when it does, while intermittent is roughly
+        the same quantity each time.</p>
+    </section>
+
+    <div class="divider"></div>
+
+    <section>
+      <div class="section-label">The Hard Case</div>
+      <h2 class="section-title">Why the class on its own is not enough</h2>
+      <p class="section-desc">
+        Lumpy was the hardest class in the catalogue and the one I took on. These three parts all sit in the same
+        class, and all three would be handed the same model.
+      </p>
+
+      <div class="demand-strip">
+
+      <div class="demand-row">
+        <span class="demand-label">New to the catalogue<b>no sales until halfway</b></span>
+        <div class="demand-bars" aria-hidden="true"><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i style="height:25%"></i><i style="height:50%"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i style="height:25%"></i><i style="height:25%"></i><i class="z"></i><i class="z"></i><i style="height:25%"></i><i class="z"></i><i class="z"></i><i style="height:25%"></i><i style="height:25%"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i style="height:50%"></i></div>
+      </div>
+      <div class="demand-row">
+        <span class="demand-label">Established<b>sells throughout</b></span>
+        <div class="demand-bars" aria-hidden="true"><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i style="height:25%"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i style="height:25%"></i><i class="z"></i><i class="z"></i><i style="height:25%"></i><i style="height:25%"></i><i class="z"></i><i class="z"></i><i class="z"></i><i style="height:25%"></i><i class="z"></i><i style="height:25%"></i><i style="height:25%"></i><i style="height:25%"></i><i style="height:25%"></i><i class="z"></i><i class="z"></i></div>
+      </div>
+      <div class="demand-row">
+        <span class="demand-label">Going dormant<b>stops, and never restarts</b></span>
+        <div class="demand-bars" aria-hidden="true"><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i style="height:25%"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i style="height:100%"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i><i class="z"></i></div>
+      </div>      </div>
+      <p class="fig-note">Three real parts from the same demand class, three years each. Same classification,
+        three completely different situations.</p>
+
+      <div class="insight-grid">
+        <div class="insight-card">
+          <span class="insight-number">01</span>
+          <h3>New</h3>
+          <p>No history to learn from, and about to matter. A model fitted on its past has almost nothing to work with.</p>
+        </div>
+        <div class="insight-card">
+          <span class="insight-number">02</span>
+          <h3>Established</h3>
+          <p>The steady case the models are actually built for, and the only one of the three they handle well.</p>
+        </div>
+        <div class="insight-card">
+          <span class="insight-number">03</span>
+          <h3>Dormant</h3>
+          <p>Stopped selling eighteen months ago, and is quietly being forecast, and stocked, as though it might come back.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section>
+      <div class="section-label">Generalising</div>
+      <h2 class="section-title">Does it work anywhere else?</h2>
+      <p class="section-desc">
+        The method was built for one client's lumpy parts. The question I wanted to answer next was whether it
+        worked elsewhere, so I extended it from lumpy to all four demand classes, widened the candidate field so
+        each class had models suited to it, and ran it end to end on public data where the results could be
+        published and checked.
+      </p>
+
+      <div class="data-table">
+        <div class="card-meta">M5 &middot; Walmart retail benchmark</div>
+        <table>
+          <thead>
+            <tr><th>Segment</th><th>Products</th><th>WMAPE</th><th>vs naive</th><th>Bias</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Intermittent</td><td>13,453</td><td>28.55</td><td>0.998</td><td>&minus;14.2%</td></tr>
+            <tr><td>Smooth</td><td>12,765</td><td>25.63</td><td>0.981</td><td>&minus;9.7%</td></tr>
+            <tr><td>Lumpy</td><td>1,701</td><td>38.45</td><td class="loses">1.018</td><td>&minus;23.6%</td></tr>
+            <tr><td>Erratic</td><td>971</td><td>40.44</td><td class="beats">0.912</td><td>&minus;18.0%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="section-desc">
+        The headline accuracy is healthy. A WMAPE in the twenties on retail demand is a respectable number and it
+        would be easy to stop there.
+      </p>
+      <p class="callout"><strong>What "vs naive" measures.</strong> The naive forecast is not zero. It is the
+        simplest thing a planner could do without any model at all: carry the recent level forward. That column
+        divides my engine's error by the naive forecast's error, so 1.018 means my engine was 1.8% worse than
+        just carrying the level forward. The column is not asking whether the forecast is good. It is asking
+        whether the machinery was worth building.</p>
+      <p class="section-desc">
+        On that measure M5 is humbling. Three of the four segments land between 0.98 and 1.02, and lumpy is
+        slightly worse than the simple approach. M5 is not a hard forecasting problem: the typical product sells
+        around ten units a month in most months, so carrying the level forward already works well. Good numbers,
+        earned mostly by the data.
+      </p>
+    </section>
+
+    <div class="divider"></div>
+
+    <section>
+      <div class="section-label">A Harder Test</div>
+      <h2 class="section-title">Then: car parts, deliberately sparse</h2>
+      <p class="section-desc">
+        So I took it somewhere sparse on purpose. The open car-parts dataset is the same kind of catalogue the
+        client engagement dealt with, and nothing like M5, even though both label a segment "intermittent".
+      </p>
+
+      <div class="metric-grid">
+        <div class="metric-card">
+          <h4>Car parts &middot; intermittent</h4>
+          <dl>
+            <dt>Average monthly demand</dt><dd><em>0.33</em> units</dd>
+            <dt>Months with no sale</dt><dd>82%</dd>
+            <dt>Typical sale, when it happens</dt><dd>1 unit</dd>
+          </dl>
+        </div>
+        <div class="metric-card">
+          <h4>M5 &middot; intermittent</h4>
+          <dl>
+            <dt>Average monthly demand</dt><dd><em>9.80</em> units</dd>
+            <dt>Months with no sale</dt><dd>42%</dd>
+            <dt>Typical sale, when it happens</dt><dd>17 units</dd>
+          </dl>
+        </div>
+      </div>
+
+      <div class="data-table">
+        <div class="card-meta">Car parts &middot; open intermittent-demand dataset</div>
+        <table>
+          <thead>
+            <tr><th>Segment</th><th>Parts</th><th>WMAPE</th><th>vs naive</th><th>Bias</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Intermittent</td><td>1,515</td><td>90.19</td><td class="beats">0.891</td><td>&minus;27.1%</td></tr>
+            <tr><td>Lumpy</td><td>242</td><td>86.33</td><td class="beats">0.812</td><td>&minus;33.0%</td></tr>
+            <tr class="thin"><td>Smooth</td><td>15</td><td>83.97</td><td>0.851</td><td>+7.8%</td></tr>
+            <tr class="thin"><td>Erratic</td><td>4</td><td>70.52</td><td>0.860</td><td>&minus;29.2%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fig-note">Greyed rows are too small a population to conclude anything from. Bias is signed:
+        negative means the forecast sits below what actually sold.</p>
+
+      <p class="section-desc">
+        Those percentages look like a broken model, and this is the part worth slowing down for. A typical car
+        part sells one unit, roughly twice a year. Percentage error divides by demand, so at a third of a unit a
+        month, being off by a single unit is a 300% error. The floor is set by the data, not by the model.
+      </p>
+      <p class="section-desc">
+        An oracle, handed each part's <strong>true average for the test window it had not seen</strong>, scores
+        <strong>119.8%</strong> WMAPE on the lumpy segment. My engine, with no such advantage, scores
+        <strong>86.33%</strong>.
+      </p>
+      <p class="callout">A forecast with perfect hindsight of the answer does worse, on this metric, than the one
+        built without it. That is not a claim about the model being clever. It is proof that percentage accuracy
+        on demand of one or two units a month is measuring the catalogue, not the forecast, and that ranking this
+        kind of data by WMAPE will point you at exactly the wrong problems.</p>
+    </section>
+
+    <div class="divider"></div>
+
+    <section>
+      <div class="section-label">Distribution</div>
+      <h2 class="section-title">What the typical part actually looks like</h2>
+      <p class="section-desc">
+        Pooled WMAPE is a single number for a whole segment, weighted by volume, so a handful of high-turnover
+        parts can set it for everyone else. A planner does not manage a segment. They manage lines.
+      </p>
+
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="card-meta">Per-part accuracy</div>
+            <h2>Share of parts by error band</h2>
+          </div>
+          <span class="chart-badge">Median shown right</span>
+        </div>
+<svg viewBox="0 0 760 292" role="img"
+           aria-label="Share of parts by accuracy band. Car parts intermittent: 29.5% under 25% error, 41.6% between 25 and 50, 28.8% between 50 and 100, 0.1% at or above 100. Car parts lumpy: 18.6, 43.8, 37.6, 0.0. M5 smooth: 43.2, 32.0, 15.4, 9.4. M5 intermittent: 36.2, 33.1, 19.1, 11.6. M5 lumpy: 8.8, 45.3, 30.3, 15.6. M5 erratic: 13.0, 40.2, 27.3, 19.6.">
+        <text x="168" y="22" fill="#3d5068" font-size="10" font-family="JetBrains Mono, monospace">SHARE OF PARTS BY ERROR BAND</text>
+        <text x="757" y="22" fill="#3d5068" font-size="10" text-anchor="end" font-family="JetBrains Mono, monospace">MEDIAN</text>
+
+        <text x="0" y="48" fill="#7a8fa6" font-size="10" letter-spacing="1.2" font-family="JetBrains Mono, monospace">CAR PARTS</text>
+
+        <rect x="168" y="61" width="141.7" height="14" rx="2" fill="#aef0ff"/>
+        <rect x="311.7" y="61" width="200.6" height="14" fill="#00b4d8"/>
+        <rect x="514.3" y="61" width="138.3" height="14" fill="#0d5f75"/>
+        <rect x="654.6" y="61" width="1.5" height="14" rx="0.7" fill="#f0a500"/>
+        <text x="150" y="72" fill="#7a8fa6" font-size="11" text-anchor="end" font-family="JetBrains Mono, monospace">Intermittent · 1,515</text>
+        <text x="757" y="72" fill="#e8edf5" font-size="11" text-anchor="end" font-family="JetBrains Mono, monospace">38.5</text>
+
+        <rect x="168" y="87" width="88.6" height="14" rx="2" fill="#aef0ff"/>
+        <rect x="258.6" y="87" width="211.3" height="14" fill="#00b4d8"/>
+        <rect x="471.9" y="87" width="183.1" height="14" rx="2" fill="#0d5f75"/>
+        <text x="150" y="98" fill="#7a8fa6" font-size="11" text-anchor="end" font-family="JetBrains Mono, monospace">Lumpy · 242</text>
+        <text x="757" y="98" fill="#e8edf5" font-size="11" text-anchor="end" font-family="JetBrains Mono, monospace">42.9</text>
+
+        <text x="0" y="132" fill="#7a8fa6" font-size="10" letter-spacing="1.2" font-family="JetBrains Mono, monospace">M5 RETAIL</text>
+
+        <rect x="168" y="145" width="208.4" height="14" rx="2" fill="#aef0ff"/>
+        <rect x="378.4" y="145" width="153.8" height="14" fill="#00b4d8"/>
+        <rect x="534.2" y="145" width="73.0" height="14" fill="#0d5f75"/>
+        <rect x="609.2" y="145" width="45.8" height="14" rx="2" fill="#f0a500"/>
+        <text x="150" y="156" fill="#7a8fa6" font-size="11" text-anchor="end" font-family="JetBrains Mono, monospace">Smooth · 12,765</text>
+        <text x="757" y="156" fill="#e8edf5" font-size="11" text-anchor="end" font-family="JetBrains Mono, monospace">27.7</text>
+
+        <rect x="168" y="171" width="174.3" height="14" rx="2" fill="#aef0ff"/>
+        <rect x="344.3" y="171" width="159.2" height="14" fill="#00b4d8"/>
+        <rect x="505.5" y="171" width="91.0" height="14" fill="#0d5f75"/>
+        <rect x="598.5" y="171" width="56.5" height="14" rx="2" fill="#f0a500"/>
+        <text x="150" y="182" fill="#7a8fa6" font-size="11" text-anchor="end" font-family="JetBrains Mono, monospace">Intermittent · 13,453</text>
+        <text x="757" y="182" fill="#e8edf5" font-size="11" text-anchor="end" font-family="JetBrains Mono, monospace">31.2</text>
+
+        <rect x="168" y="197" width="40.9" height="14" rx="2" fill="#aef0ff"/>
+        <rect x="210.9" y="197" width="218.6" height="14" fill="#00b4d8"/>
+        <rect x="431.5" y="197" width="145.6" height="14" fill="#0d5f75"/>
+        <rect x="579.1" y="197" width="76.0" height="14" rx="2" fill="#f0a500"/>
+        <text x="150" y="208" fill="#7a8fa6" font-size="11" text-anchor="end" font-family="JetBrains Mono, monospace">Lumpy · 1,701</text>
+        <text x="757" y="208" fill="#e8edf5" font-size="11" text-anchor="end" font-family="JetBrains Mono, monospace">46.8</text>
+
+        <rect x="168" y="223" width="61.3" height="14" rx="2" fill="#aef0ff"/>
+        <rect x="231.3" y="223" width="193.8" height="14" fill="#00b4d8"/>
+        <rect x="427.1" y="223" width="131.0" height="14" fill="#0d5f75"/>
+        <rect x="560.1" y="223" width="95.5" height="14" rx="2" fill="#f0a500"/>
+        <text x="150" y="234" fill="#7a8fa6" font-size="11" text-anchor="end" font-family="JetBrains Mono, monospace">Erratic · 971</text>
+        <text x="757" y="234" fill="#e8edf5" font-size="11" text-anchor="end" font-family="JetBrains Mono, monospace">47.4</text>
+
+        <rect x="168" y="268" width="9" height="9" rx="2" fill="#aef0ff"/>
+        <text x="184" y="276" fill="#7a8fa6" font-size="10" font-family="JetBrains Mono, monospace">under 25%</text>
+        <rect x="272" y="268" width="9" height="9" rx="2" fill="#00b4d8"/>
+        <text x="288" y="276" fill="#7a8fa6" font-size="10" font-family="JetBrains Mono, monospace">25 to 50%</text>
+        <rect x="376" y="268" width="9" height="9" rx="2" fill="#0d5f75"/>
+        <text x="392" y="276" fill="#7a8fa6" font-size="10" font-family="JetBrains Mono, monospace">50 to 100%</text>
+        <rect x="488" y="268" width="9" height="9" rx="2" fill="#f0a500"/>
+        <text x="504" y="276" fill="#7a8fa6" font-size="10" font-family="JetBrains Mono, monospace">100% and over</text>
+      </svg>
+      </div>
+      <p class="fig-note">Per-part error is a three-month rolling WMAPE for each part; the pooled figures in the
+        tables above span the full evaluation horizon and are volume-weighted, so the two are related but not the
+        same calculation. Car-parts smooth and erratic are omitted at 15 and 4 parts.</p>
+
+      <p class="section-desc">
+        On car-parts intermittent the pooled figure is 90.19. The median part comes in at <strong>38.5</strong>,
+        seven in ten are under 50%, and <strong>one part in a thousand</strong> is at or above 100%. The
+        segment-level number describes almost none of the parts in it.
+      </p>
+      <p class="callout">The comparison with M5 is the part I did not expect. On the per-part view car parts is
+        the <strong>more dependable</strong> of the two: essentially no part exceeds 100% error, while on M5
+        between <strong>9% and 20%</strong> of parts do, depending on segment. The dataset with the far worse
+        headline number has the better distribution underneath it, and only the per-part view shows that.</p>
+    </section>
+
+    <div class="divider"></div>
+
+    <section>
+      <div class="section-label">The Comparison</div>
+      <h2 class="section-title">The only column that compares across datasets</h2>
+      <p class="section-desc">
+        Error relative to a naive forecast. Left of the line the engine is earning its place; right of it, the
+        simple approach was better. Segments too small to judge are left out.
+      </p>
+
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="card-meta">Both datasets</div>
+            <h2>Error relative to a naive forecast</h2>
+          </div>
+          <span class="chart-badge">1.00 = naive</span>
+        </div>
+<svg viewBox="0 0 760 278" role="img"
+           aria-label="Relative error against a naive forecast. Car parts: lumpy 0.812, intermittent 0.891, both beating naive. M5: erratic 0.912 and smooth 0.981 beat naive, intermittent 0.998 ties, lumpy 1.018 loses.">
+        <!-- gridlines -->
+        <line x1="209.3" y1="30" x2="209.3" y2="244" stroke="#1e2a38" stroke-width="1"/>
+        <line x1="405.7" y1="30" x2="405.7" y2="244" stroke="#1e2a38" stroke-width="1"/>
+        <!-- tick labels -->
+        <text x="209.3" y="22" fill="#3d5068" font-size="10" text-anchor="middle" font-family="JetBrains Mono, monospace">0.80</text>
+        <text x="405.7" y="22" fill="#3d5068" font-size="10" text-anchor="middle" font-family="JetBrains Mono, monospace">0.90</text>
+        <text x="602.1" y="22" fill="#7a8fa6" font-size="10" text-anchor="middle" font-family="JetBrains Mono, monospace">1.00 = naive</text>
+        <!-- reference line -->
+        <line x1="602.1" y1="30" x2="602.1" y2="244" stroke="#7a8fa6" stroke-width="1.5"/>
+
+        <!-- group: car parts -->
+        <text x="0" y="48" fill="#7a8fa6" font-size="10" letter-spacing="1.2" font-family="JetBrains Mono, monospace">CAR PARTS</text>
+        <rect x="232.9" y="62" width="369.2" height="12" rx="3" fill="#00d4ff"/>
+        <text x="150" y="72" fill="#7a8fa6" font-size="11" text-anchor="end" font-family="JetBrains Mono, monospace">Lumpy · 242</text>
+        <text x="223.9" y="72" fill="#e8edf5" font-size="11" text-anchor="end" font-family="JetBrains Mono, monospace">0.812</text>
+
+        <rect x="388.0" y="88" width="214.1" height="12" rx="3" fill="#00d4ff"/>
+        <text x="150" y="98" fill="#7a8fa6" font-size="11" text-anchor="end" font-family="JetBrains Mono, monospace">Intermittent · 1,515</text>
+        <text x="379.0" y="98" fill="#e8edf5" font-size="11" text-anchor="end" font-family="JetBrains Mono, monospace">0.891</text>
+
+        <!-- group: m5 -->
+        <text x="0" y="132" fill="#7a8fa6" font-size="10" letter-spacing="1.2" font-family="JetBrains Mono, monospace">M5 RETAIL</text>
+        <rect x="429.3" y="146" width="172.8" height="12" rx="3" fill="#00d4ff"/>
+        <text x="150" y="156" fill="#7a8fa6" font-size="11" text-anchor="end" font-family="JetBrains Mono, monospace">Erratic · 971</text>
+        <text x="420.3" y="156" fill="#e8edf5" font-size="11" text-anchor="end" font-family="JetBrains Mono, monospace">0.912</text>
+
+        <rect x="564.8" y="172" width="37.3" height="12" rx="3" fill="#00d4ff"/>
+        <text x="150" y="182" fill="#7a8fa6" font-size="11" text-anchor="end" font-family="JetBrains Mono, monospace">Smooth · 12,765</text>
+        <text x="555.8" y="182" fill="#e8edf5" font-size="11" text-anchor="end" font-family="JetBrains Mono, monospace">0.981</text>
+
+        <rect x="598.2" y="198" width="3.9" height="12" rx="1.5" fill="#00d4ff"/>
+        <text x="150" y="208" fill="#7a8fa6" font-size="11" text-anchor="end" font-family="JetBrains Mono, monospace">Intermittent · 13,453</text>
+        <text x="589.2" y="208" fill="#e8edf5" font-size="11" text-anchor="end" font-family="JetBrains Mono, monospace">0.998</text>
+
+        <rect x="602.1" y="224" width="35.4" height="12" rx="3" fill="#f0a500"/>
+        <text x="150" y="234" fill="#7a8fa6" font-size="11" text-anchor="end" font-family="JetBrains Mono, monospace">Lumpy · 1,701</text>
+        <text x="646.5" y="234" fill="#e8edf5" font-size="11" text-anchor="start" font-family="JetBrains Mono, monospace">1.018</text>
+
+        <!-- legend -->
+        <rect x="170" y="259" width="9" height="9" rx="2" fill="#00d4ff"/>
+        <text x="186" y="267" fill="#7a8fa6" font-size="10" font-family="JetBrains Mono, monospace">Beats a naive forecast</text>
+        <rect x="392" y="259" width="9" height="9" rx="2" fill="#f0a500"/>
+        <text x="408" y="267" fill="#7a8fa6" font-size="10" font-family="JetBrains Mono, monospace">Loses to a naive forecast</text>
+      </svg>
+      </div>
+      <p class="fig-note">Car parts, the dataset with the ugly percentages, holds the strongest result on this
+        measure. M5, the dataset with the pretty ones, barely registers.</p>
+    </section>
+
+    <div class="divider"></div>
+
+    <section>
+      <div class="section-label">Conclusion</div>
+      <h2 class="section-title">What that means for planning</h2>
+      <p class="section-desc">
+        Car-parts lumpy at 0.812 is the best result across either dataset, and it comes from the segment with the
+        worst headline number. M5 lumpy, at 1.018, has a WMAPE less than half as large and is beaten by carrying
+        the level forward. Judged on accuracy alone the ranking inverts, and you would put your effort into the
+        catalogue that never needed it.
+      </p>
+      <p class="section-desc">
+        The conclusion is a planning one rather than a modelling one. A forecasting engine should be pointed at
+        the part of a catalogue where it demonstrably beats the simple alternative. Everything else belongs on a
+        min/max reorder policy with safety stock, where the question is how much cover to hold rather than what
+        next month looks like. Deciding which lines fall on which side is worth more than another point of
+        accuracy on lines that were never the problem.
+      </p>
+    </section>
+
+    <div class="divider"></div>
+
+    <section>
+      <div class="section-label">Tools</div>
+      <h2 class="section-title">Built with</h2>
+      <div class="tools-grid">
+        <div class="tool-item"><span class="tool-icon">py</span> Python</div>
+        <div class="tool-item"><span class="tool-icon">pd</span> pandas</div>
+        <div class="tool-item"><span class="tool-icon">sk</span> scikit-learn</div>
+        <div class="tool-item"><span class="tool-icon">lg</span> LightGBM</div>
+        <div class="tool-item"><span class="tool-icon">xg</span> XGBoost</div>
+        <div class="tool-item"><span class="tool-icon">sm</span> statsmodels</div>
+        <div class="tool-item"><span class="tool-icon">fa</span> FastAPI</div>
+        <div class="tool-item"><span class="tool-icon">gh</span> Git</div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section style="padding-bottom:5rem;">
+      <div class="section-label">Note</div>
+      <h2 class="section-title">On the client data</h2>
+      <p class="section-desc">
+        The method was developed on a client engagement covered by a non-disclosure agreement. Every figure on
+        this page is reproduced on public datasets. No client data, results or identity appear here.
+      </p>
+
+      <div class="hero-actions">
+        <a href="projects.html" class="btn-primary">Back to projects &rarr;</a>
+        <a href="index.html" class="btn-ghost">Back to homepage</a>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>
+    <p>&copy; 2026 <a href="index.html">Zech George</a> &middot; zechgeorge.com</p>
+  </footer>
+
+</body>
+</html>

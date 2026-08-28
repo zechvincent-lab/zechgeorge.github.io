@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Segmentation with Clustering | Zech George</title>
+  <meta name="description" content="Turning 950,000 transactions into customer groups marketing can act on, and being honest about how clearly those groups actually separate.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <nav class="top-nav">
+    <a href="index.html" class="nav-logo">zg<span>.data</span></a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="projects.html">Projects</a>
+      <div class="nav-divider"></div>
+      <a href="Zech_George_CV.pdf" download class="nav-cta">CV &darr;</a>
+      <a href="https://github.com/zechvincent-lab/Projects" target="_blank">GitHub</a>
+      <a href="https://www.linkedin.com/in/zech-george/" target="_blank">LinkedIn</a>
+      <a href="mailto:zech.vincent@gmail.com">Email</a>
+    </div>
+  </nav>
+
+  <div class="page-wrap" style="position:relative;z-index:1;">
+
+    <header class="detail-header">
+      <div class="section-label">Customer Analytics &middot; University of Cambridge</div>
+      <h1>Customer Segmentation with Clustering</h1>
+      <p class="detail-sub">
+        Marketing was spending the same money on a loyal high spender and on someone who bought once and never
+        came back. Does the customer base split into groups worth treating differently?
+      </p>
+
+      <div class="detail-chips">
+        <span class="chip">K-Means</span>
+        <span class="chip">Hierarchical Clustering</span>
+        <span class="chip">RFM</span>
+        <span class="chip">PCA</span>
+        <span class="chip">t-SNE</span>
+      </div>
+    </header>
+
+    <section>
+      <div class="detail-stat-row">
+        <div class="detail-stat">
+          <span class="stat-val">951,669</span>
+          <span class="stat-label">Transactions</span>
+        </div>
+        <div class="detail-stat">
+          <span class="stat-val">68,300</span>
+          <span class="stat-label">Customers</span>
+        </div>
+        <div class="detail-stat">
+          <span class="stat-val">5</span>
+          <span class="stat-label">Behaviours measured</span>
+        </div>
+        <div class="detail-stat">
+          <span class="stat-val">5</span>
+          <span class="stat-label">Segments delivered</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section>
+      <div class="section-label">The Problem</div>
+      <h2 class="section-title">What we were trying to do, and why</h2>
+      <p class="section-desc">
+        A blanket campaign treats the whole customer base as one audience. It sends the same offer to the person
+        who buys every month and to the person who bought once, two years ago, and has not been seen since. One
+        of those does not need the discount, and the other needs something else entirely.
+      </p>
+      <p class="section-desc">
+        Marketing had four things they wanted out of it: spend the budget where it earns something, tailor
+        campaigns to what a group actually needs, hold on to the high-value customers they already have, and win
+        back the accounts that have gone quiet. All four need the same thing first, which is knowing who is who.
+      </p>
+      <p class="section-desc">
+        They supplied five measures to describe behaviour: how recently a customer bought, how often, their
+        lifetime value, the average unit cost of what they buy, and their age.
+      </p>
+      <p class="section-desc">
+        Nearly a million transactions were rolled up to one row per customer, 68,300 in all, so that the analysis
+        describes people rather than purchases. The typical customer had bought 11 times, at an average unit cost
+        of around &pound;73, and was worth roughly &pound;1,500 over their lifetime.
+      </p>
+    </section>
+
+    <div class="divider"></div>
+
+    <section>
+      <div class="section-label">Data Quality</div>
+      <h2 class="section-title">The awkward 3%</h2>
+      <p class="section-desc">
+        Checking each of the five measures for outliers found around 3% of customers sitting well outside the
+        normal range on two or more of them, plus 21 duplicate records.
+      </p>
+
+      <div class="data-table">
+        <div class="card-meta">Customers by number of measures flagged as unusual</div>
+        <table>
+          <thead>
+            <tr><th>Measures flagged</th><th>Customers</th><th>Share</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>None</td><td>58,901</td><td>86.2%</td></tr>
+            <tr><td>One</td><td>7,316</td><td>10.7%</td></tr>
+            <tr><td>Two</td><td>2,079</td><td>3.0%</td></tr>
+            <tr><td>Three</td><td>4</td><td>0.0%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="callout">I kept them all. An outlier on spend is not usually an error, it is often the best
+        customer in the file, and stripping the extremes before a segmentation removes exactly the groups the
+        exercise exists to find. They are flagged for review with someone who knows the business, rather than
+        quietly deleted.</p>
+    </section>
+
+    <div class="divider"></div>
+
+    <section>
+      <div class="section-label">Method</div>
+      <h2 class="section-title">How many groups are there?</h2>
+      <p class="section-desc">
+        Everything downstream depends on this one number, and there is no correct answer to look up. I checked it
+        three ways rather than taking the first result.
+      </p>
+
+<div class="pipeline-steps" style="margin-top:2rem;">
+        <div class="pipeline-step">
+          <div class="step-num">01</div>
+          <div class="step-body">
+            <div class="step-title">Elbow method</div>
+            <div class="step-desc">Looks for the point where adding another group stops buying much reduction in variance. It pointed at five or six, but the bend was gentle enough that a larger number could have been argued for just as easily.</div>
+          </div>
+        </div>
+        <div class="pipeline-step">
+          <div class="step-num">02</div>
+          <div class="step-body">
+            <div class="step-title">Silhouette scores</div>
+            <div class="step-desc">Measures how cleanly each customer sits inside the group it was assigned to. Scores came back soft across every configuration, with several groups partly overlapping, and again five to six looked most reasonable without being convincing.</div>
+          </div>
+        </div>
+        <div class="pipeline-step">
+          <div class="step-num">03</div>
+          <div class="step-body">
+            <div class="step-title">Hierarchical dendrogram</div>
+            <div class="step-desc">Run on a 30,000-customer sample for tractability. At three groups the branches joined at very short distances, meaning little real separation. Further down the distances grew substantially, and five was the first cut with genuine daylight between branches.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="card-meta">Elbow method</div>
+            <h2>Where extra groups stop paying off</h2>
+          </div>
+          <span class="chart-badge">Bend is soft</span>
+        </div>
+        <img src="images/segmentation-elbow.png" alt="Within-cluster sum of squares falling as the number of clusters rises, curving smoothly with no sharp bend.">
+      </div>
+      <p class="fig-note">A clean elbow would show a sharp corner. This curve bends gently between five and six,
+        which is a hint rather than an answer.</p>
+
+
+      <div class="chart-card" style="margin-top:1.5rem;">
+        <div class="chart-card-header">
+          <div>
+            <div class="card-meta">Silhouette analysis, five clusters</div>
+            <h2>How comfortably each customer sits in its group</h2>
+          </div>
+          <span class="chart-badge">Scores are low</span>
+        </div>
+        <img src="images/segmentation-silhouette.png" alt="Silhouette plot for five clusters beside a PCA scatter of the clustered data, with silhouette widths that are thin and close to zero for several clusters.">
+      </div>
+      <div class="chart-card" style="margin-top:1.5rem;">
+        <div class="chart-card-header">
+          <div>
+            <div class="card-meta">Hierarchical clustering</div>
+            <h2>Where the branches actually separate</h2>
+          </div>
+          <span class="chart-badge">Clearest at five</span>
+        </div>
+        <img src="images/segmentation-dendrogram.png" alt="Dendrogram of hierarchical clustering on a 30,000 customer sample, showing branches joining at increasing distances.">
+      </div>
+
+      <p class="callout" style="margin-top:1.5rem;">None of the three gave a clean answer, and that is worth
+        saying out loud rather than picking one and moving on. This customer base does not fall into obvious
+        natural types. The segments are a useful way of dividing a continuum, not a discovery of hidden groups. I
+        went with five because the dendrogram was the only method showing real separation, and that is where it
+        showed it.</p>
+    </section>
+
+    <div class="divider"></div>
+
+    <section>
+      <div class="section-label">The Result</div>
+      <h2 class="section-title">Five groups, and what each one needs</h2>
+      <p class="section-desc">
+        Before the groups can be described they have to be looked at, and two ways of projecting five measures
+        down to two dimensions gave two different impressions.
+      </p>
+
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="card-meta">PCA</div>
+            <h2>The groups overlap globally</h2>
+          </div>
+          <span class="chart-badge">Soft separation</span>
+        </div>
+        <img src="images/segmentation-pca.png" alt="Customers plotted on two principal components, coloured by cluster, with broad regions that blend into each other.">
+      </div>
+
+      <div class="chart-card" style="margin-top:1.5rem;">
+        <div class="chart-card-header">
+          <div>
+            <div class="card-meta">t-SNE</div>
+            <h2>But separate locally</h2>
+          </div>
+          <span class="chart-badge">Perplexity 150</span>
+        </div>
+        <img src="images/segmentation-tsne.png" alt="The same customers projected with t-SNE, showing distinct coloured regions with much clearer boundaries between clusters.">
+      </div>
+      <p class="fig-note">The two views disagree for a reason. PCA preserves the overall shape of the data and
+        shows the groups blending; t-SNE preserves local neighbourhoods and shows them holding together. Both are
+        true, and together they describe segments that are real but not sharply divided.</p>
+
+      <div class="insight-grid">
+        <div class="insight-card">
+          <span class="insight-number">01</span>
+          <h3>The core</h3>
+          <p>The most valuable group, buying often and consistently. This is the revenue that already exists, so the priority is protecting it with retention rather than chasing it with acquisition spend.</p>
+        </div>
+        <div class="insight-card">
+          <span class="insight-number">02</span>
+          <h3>The lapsed</h3>
+          <p>Customers who used to buy and stopped. The clearest opportunity on the list, and the only one with an unambiguous test of success: did they come back?</p>
+        </div>
+        <div class="insight-card">
+          <span class="insight-number">03</span>
+          <h3>The high spenders</h3>
+          <p>Mixed in age and habit but buying at markedly higher unit cost. A candidate for premium and exclusive lines, and precisely the wrong group to send a discount to.</p>
+        </div>
+      </div>
+
+      <p class="section-desc" style="margin-top:1.5rem;">
+        The remaining two split broadly on age, one older and one younger, with otherwise average behaviour
+        between them. Worth knowing for how a message is written rather than for what is offered in it, which is
+        still worth having when the alternative is writing to everyone the same way.
+      </p>
+      <p class="section-desc">
+        Read against what marketing asked for, the five groups answer three of the four questions directly. The
+        core group is the retention problem, the lapsed group is the re-engagement problem, and the high spenders
+        are where premium lines would land. Only the budget-allocation question stays open, because that depends
+        on what each group is worth to a campaign, and this analysis has not tested a campaign yet.
+      </p>
+    </section>
+
+    <div class="divider"></div>
+
+    <section>
+      <div class="section-label">Next</div>
+      <h2 class="section-title">What would make this worth more</h2>
+      <p class="section-desc">
+        A segmentation says who the groups are. It does not prove they respond differently, and until a campaign
+        has been run against them that remains an assumption. The way to settle it is to run the campaigns, then
+        re-cluster afterwards and check two things: whether the intended audience was actually reached, and
+        whether customers moved between groups. That turns a description into a measurement, and it is the only
+        way to find out whether a strategy that worked on one group is worth extending to another.
+      </p>
+      <p class="section-desc">
+        The outliers and duplicates should also go back to someone who knows the business before any of this is
+        relied on. Three per cent of customers behaving strangely across two or more measures is either the most
+        interesting group in the file or a data quality problem, and only somebody inside the business can say
+        which.
+      </p>
+      <p class="section-desc">
+        The obvious extension is what people buy rather than how much. These five measures describe volume,
+        value and recency, but nothing about products, so they cannot yet support a cross-sell or upsell
+        decision.
+      </p>
+    </section>
+
+    <div class="divider"></div>
+
+    <section>
+      <div class="section-label">Tools</div>
+      <h2 class="section-title">Built with</h2>
+      <div class="tools-grid">
+        <div class="tool-item"><span class="tool-icon">py</span> Python</div>
+        <div class="tool-item"><span class="tool-icon">pd</span> pandas</div>
+        <div class="tool-item"><span class="tool-icon">sk</span> scikit-learn</div>
+        <div class="tool-item"><span class="tool-icon">sc</span> SciPy</div>
+        <div class="tool-item"><span class="tool-icon">mp</span> Matplotlib</div>
+        <div class="tool-item"><span class="tool-icon">nb</span> Google Colab</div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section style="padding-bottom:5rem;">
+      <div class="hero-actions">
+        <a href="projects.html" class="btn-primary">Back to projects &rarr;</a>
+        <a href="index.html" class="btn-ghost">Back to homepage</a>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>
+    <p>&copy; 2026 <a href="index.html">Zech George</a> &middot; zechgeorge.com</p>
+  </footer>
+
+</body>
+</html>
