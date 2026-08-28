@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Predicting Student Dropout | Zech George</title>
+  <meta name="description" content="Predicting which students are at risk of dropping out, and why a model reporting 90% accuracy was only finding half of them.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <nav class="top-nav">
+    <a href="index.html" class="nav-logo">zg<span>.data</span></a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="projects.html">Projects</a>
+      <div class="nav-divider"></div>
+      <a href="Zech_George_CV.pdf" download class="nav-cta">CV &darr;</a>
+      <a href="https://github.com/zechvincent-lab/Projects" target="_blank">GitHub</a>
+      <a href="https://www.linkedin.com/in/zech-george/" target="_blank">LinkedIn</a>
+      <a href="mailto:zech.vincent@gmail.com">Email</a>
+    </div>
+  </nav>
+
+  <div class="page-wrap" style="position:relative;z-index:1;">
+
+    <header class="detail-header">
+      <div class="section-label">Classification &middot; University of Cambridge</div>
+      <h1>Predicting Student Dropout</h1>
+      <p class="detail-sub">
+        Around 15% of students leave before they finish. A university has three chances to spot who they are:
+        at enrolment, during the year, and once results come in.
+      </p>
+
+      <div class="detail-chips">
+        <span class="chip">XGBoost</span>
+        <span class="chip">Neural Networks</span>
+        <span class="chip">Class Imbalance</span>
+        <span class="chip">Recall</span>
+        <span class="chip">Feature Importance</span>
+      </div>
+    </header>
+
+    <section>
+      <div class="detail-stat-row">
+        <div class="detail-stat">
+          <span class="stat-val">5,012</span>
+          <span class="stat-label">Students tested on</span>
+        </div>
+        <div class="detail-stat">
+          <span class="stat-val">15%</span>
+          <span class="stat-label">Actually dropped out</span>
+        </div>
+        <div class="detail-stat">
+          <span class="stat-val">3</span>
+          <span class="stat-label">Points in the year</span>
+        </div>
+        <div class="detail-stat">
+          <span class="stat-val">2</span>
+          <span class="stat-label">Model families compared</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section>
+      <div class="section-label">The Problem</div>
+      <h2 class="section-title">What we were trying to do, and why</h2>
+      <p class="section-desc">
+        Student dropout costs an institution revenue and reputation, and costs the student a great deal more. The
+        value of predicting it is entirely in what happens next: if a student can be flagged as at risk early
+        enough, support can be offered before they withdraw.
+      </p>
+      <p class="section-desc">
+        That means the model has exactly one job, which is finding the students who are going to leave. Of the
+        25,059 students in the data, 21,305 finished and 3,754 did not. So roughly one student in seven leaves,
+        and six in seven do not.
+      </p>
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="card-meta">Course completion</div>
+            <h2>The imbalance the model has to beat</h2>
+          </div>
+          <span class="chart-badge">85 / 15</span>
+        </div>
+        <img src="images/dropout-imbalance.png" alt="Pie chart showing 85% of students completed the course and 15% did not.">
+      </div>
+
+      <p class="section-desc">
+        That split is the trap, and it is worth being precise about why. Suppose a model ignores the data
+        entirely and predicts that every student will finish. It never flags anybody, so it never helps anybody,
+        and it would report <strong>85% accuracy</strong> because 85% of students do finish. A model can look
+        good on the headline figure purely by agreeing with the majority.
+      </p>
+      <p class="callout">So accuracy is the wrong measure here. It is dominated by the students nobody was
+        worried about. The number that decides whether any of this is worth doing is <strong>what share of the
+        students who actually left the model manages to find</strong>, and that is a far harder number to
+        move.</p>
+    </section>
+
+    <div class="divider"></div>
+
+    <section>
+      <div class="section-label">Method</div>
+      <h2 class="section-title">Three points in the academic year</h2>
+      <p class="section-desc">
+        The three datasets are not three views of the same moment. They are three points in time, and they arrive
+        in the order the institution actually gets them. That is what the study was built around.
+      </p>
+
+      <div class="pipeline-steps">
+        <div class="pipeline-step">
+          <div class="step-num">01</div>
+          <div class="step-body">
+            <div class="step-title">At enrolment &middot; who the student is</div>
+            <div class="step-desc">Applicant and course information. Everything known before the student has attended a single class. A flag raised here comes with a whole year to act on it, and nothing has gone wrong yet.</div>
+          </div>
+        </div>
+        <div class="pipeline-step">
+          <div class="step-num">02</div>
+          <div class="step-body">
+            <div class="step-title">During the year &middot; are they turning up</div>
+            <div class="step-desc">Engagement data. Attendance and participation, the visible signs of a student pulling away. Still early enough for a conversation to change the outcome, and the obvious place to expect the strongest warning.</div>
+          </div>
+        </div>
+        <div class="pipeline-step">
+          <div class="step-num">03</div>
+          <div class="step-body">
+            <div class="step-title">At the end of the year &middot; how they did</div>
+            <div class="step-desc">Academic results. Modules passed and modules assessed. The most direct measure of whether a student is coping, and the last thing to arrive.</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="callout" style="margin-top:1.5rem;">The question was never which dataset predicts best. It was
+        <strong>how early a student at risk can be spotted</strong>, because a flag is only worth raising while
+        there is still time to offer support and change the outcome.</p>
+
+      <p class="section-desc">
+        Each stage ran through both XGBoost and a neural network, each with a baseline and a tuned variant, so
+        that a difference between stages could not be mistaken for a difference between models.
+      </p>
+    </section>
+
+    <div class="divider"></div>
+
+    <section>
+      <div class="section-label">The Result</div>
+      <h2 class="section-title">The model only works once the year is over</h2>
+      <p class="section-desc">
+        Every model was trained on part of the data and then scored on <strong>5,012 students it had never
+        seen</strong>, of whom 751 went on to leave. Those 751 are the ones that matter: they are the students an
+        early warning system exists to reach.
+      </p>
+      <p class="section-desc">
+        Read on accuracy, all three points in the year look respectable and the last looks excellent. Read on the
+        751, the picture is very different, and it only gets useful far too late.
+      </p>
+
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <div>
+            <div class="card-meta">Share of actual dropouts identified</div>
+            <h2>How early can a student be spotted?</h2>
+          </div>
+          <span class="chart-badge">751 dropouts</span>
+        </div>
+        <svg viewBox="0 0 760 250" role="img" aria-label="Dropouts identified by stage. Stage one, application data, 53 percent. Stage two, adding engagement data, 54 percent. Stage three, adding academic performance, 89 percent.">
+          <line x1="196" y1="30" x2="196" y2="196" stroke="#253345" stroke-width="1"/>
+          <line x1="196" y1="196" x2="716" y2="196" stroke="#253345" stroke-width="1"/>
+
+          <rect x="196" y="44" width="275.6" height="30" rx="3" fill="#1e4d5c"/>
+          <text x="188" y="64" fill="#7a8fa6" font-size="11" text-anchor="end" font-family="JetBrains Mono, monospace">Application data</text>
+          <text x="484" y="64" fill="#e8edf5" font-size="13" font-weight="600" font-family="JetBrains Mono, monospace">53%</text>
+
+          <rect x="196" y="94" width="280.8" height="30" rx="3" fill="#1e4d5c"/>
+          <text x="188" y="114" fill="#7a8fa6" font-size="11" text-anchor="end" font-family="JetBrains Mono, monospace">+ engagement</text>
+          <text x="489" y="114" fill="#e8edf5" font-size="13" font-weight="600" font-family="JetBrains Mono, monospace">54%</text>
+
+          <rect x="196" y="144" width="462.8" height="30" rx="3" fill="#00d4ff"/>
+          <text x="188" y="164" fill="#7a8fa6" font-size="11" text-anchor="end" font-family="JetBrains Mono, monospace">+ academic results</text>
+          <text x="671" y="164" fill="#e8edf5" font-size="13" font-weight="600" font-family="JetBrains Mono, monospace">89%</text>
+
+          <text x="196" y="214" fill="#3d5068" font-size="10" text-anchor="middle" font-family="JetBrains Mono, monospace">0%</text>
+          <text x="456" y="214" fill="#3d5068" font-size="10" text-anchor="middle" font-family="JetBrains Mono, monospace">50%</text>
+          <text x="716" y="214" fill="#3d5068" font-size="10" text-anchor="middle" font-family="JetBrains Mono, monospace">100%</text>
+          <text x="456" y="238" fill="#3d5068" font-size="10" text-anchor="middle" font-family="JetBrains Mono, monospace">share of the 751 students who dropped out that the model identified</text>
+        </svg>
+      </div>
+
+      <div class="data-table">
+        <div class="card-meta">The same three stages, read two ways</div>
+        <table>
+          <thead>
+            <tr><th>When</th><th>Accuracy</th><th>Dropouts caught</th><th>Dropout precision</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>At enrolment</td><td>0.90</td><td class="loses">0.53</td><td>0.70</td></tr>
+            <tr><td>During the year</td><td>0.90</td><td class="loses">0.54</td><td>0.71</td></tr>
+            <tr><td>End of the year</td><td>0.97</td><td class="beats">0.89</td><td>0.93</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fig-note">Accuracy counts every student. The other two columns count only the 751 who dropped out,
+        which is the group the model exists to find.</p>
+
+      <div class="chart-card" style="margin-top:1.5rem;">
+        <div class="chart-card-header">
+          <div>
+            <div class="card-meta">Stage 1 &middot; application data</div>
+            <h2>Where the misses are</h2>
+          </div>
+          <span class="chart-badge">353 dropouts missed</span>
+        </div>
+        <img src="images/dropout-confusion-stage1.png" alt="Confusion matrices for the stage one model, showing a large number of actual dropouts predicted as completions.">
+      </div>
+
+      <div class="chart-card" style="margin-top:1.5rem;">
+        <div class="chart-card-header">
+          <div>
+            <div class="card-meta">Stage 3 &middot; plus academic results</div>
+            <h2>The same matrix, after academic data</h2>
+          </div>
+          <span class="chart-badge">89% caught</span>
+        </div>
+        <img src="images/dropout-confusion-stage3.png" alt="Confusion matrices for the stage three model, with far fewer actual dropouts predicted as completions.">
+      </div>
+      <p class="fig-note">The top-right cell is the one that matters: students who dropped out and were
+        predicted to finish. Nobody reaches out to them.</p>
+
+      <p class="callout"><strong>Attendance and participation moved the result by a single percentage
+        point.</strong> That was the surprise. A student pulling away from their classes is the sign everyone
+        watches for, and it told the model almost nothing it did not already know at enrolment. The jump only
+        comes with exam results, at the end of the year the flag was supposed to save.</p>
+
+      <p class="section-desc">
+        Tuning changed nothing at any stage. Across both model families the tuned variants matched their
+        baselines to within a rounding error, and XGBoost and the neural network finished level with each other.
+        When two very different algorithms agree this closely, the ceiling is being set by the information
+        available, not by the choice of model. The hours were better spent on the data than on the
+        hyperparameters.
+      </p>
+    </section>
+
+    <div class="divider"></div>
+
+    <section>
+      <div class="section-label">Interpretation</div>
+      <h2 class="section-title">The window for helping someone closes before the data arrives</h2>
+      <p class="section-desc">
+        Academic results work because passing or failing modules is close to a direct measurement of whether a
+        student is coping. But those records only exist once a student has already struggled through a year of
+        assessments, which is well past the point where a conversation, a tutor or a change of course could have
+        altered anything.
+      </p>
+      <p class="section-desc">
+        That is the tension the whole project sits on. The purpose of predicting dropout is early intervention.
+        The data that predicts it best is the data that arrives last.
+      </p>
+
+      <div class="insight-grid">
+        <div class="insight-card">
+          <span class="insight-number">01</span>
+          <h3>Enrolment</h3>
+          <p>Finds half the students who will go on to leave, before any of them has attended a class. Half a cohort, with a full year in which to do something about it.</p>
+        </div>
+        <div class="insight-card">
+          <span class="insight-number">02</span>
+          <h3>End of year</h3>
+          <p>Finds nearly nine in ten, but only once a student is already failing modules. Accurate, and mostly too late to be worth much.</p>
+        </div>
+        <div class="insight-card">
+          <span class="insight-number">03</span>
+          <h3>Do both</h3>
+          <p>Screen everyone at enrolment, then re-score as results come in. The early flag is where support actually changes an outcome; the later one catches who was missed.</p>
+        </div>
+      </div>
+
+      <p class="section-desc" style="margin-top:1.5rem;">
+        Feature importance pointed repeatedly at course name and centre name alongside the academic variables.
+        Both are worth investigating in their own right: if dropout concentrates in particular courses or
+        particular sites, that is an institutional problem rather than a student one, and no amount of predicting
+        it will fix the cause.
+      </p>
+      <div class="chart-card" style="margin-top:1.5rem;">
+        <div class="chart-card-header">
+          <div>
+            <div class="card-meta">Stage 3</div>
+            <h2>What the model leaned on</h2>
+          </div>
+          <span class="chart-badge">Feature importance</span>
+        </div>
+        <img src="images/dropout-feature-importance.png" alt="Feature importance chart with nationality, centre name and course name among the highest ranked features.">
+      </div>
+
+      <p class="callout">Nationality also came through as an influential predictor. That needs a fairness review
+        before this model goes anywhere near a real student, because a system that allocates support by a
+        protected characteristic is a different proposition from one that flags academic difficulty, whatever the
+        accuracy figures say.</p>
+    </section>
+
+    <div class="divider"></div>
+
+    <section>
+      <div class="section-label">Tools</div>
+      <h2 class="section-title">Built with</h2>
+      <div class="tools-grid">
+        <div class="tool-item"><span class="tool-icon">py</span> Python</div>
+        <div class="tool-item"><span class="tool-icon">pd</span> pandas</div>
+        <div class="tool-item"><span class="tool-icon">xg</span> XGBoost</div>
+        <div class="tool-item"><span class="tool-icon">tf</span> TensorFlow</div>
+        <div class="tool-item"><span class="tool-icon">sk</span> scikit-learn</div>
+        <div class="tool-item"><span class="tool-icon">nb</span> Google Colab</div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section style="padding-bottom:5rem;">
+      <div class="hero-actions">
+        <a href="projects.html" class="btn-primary">Back to projects &rarr;</a>
+        <a href="index.html" class="btn-ghost">Back to homepage</a>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>
+    <p>&copy; 2026 <a href="index.html">Zech George</a> &middot; zechgeorge.com</p>
+  </footer>
+
+</body>
+</html>
